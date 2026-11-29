@@ -55,6 +55,7 @@ export default function CategoriesPage() {
     setName('');
     setDescription('');
     setIconFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const handleDelete = async (id: number) => {

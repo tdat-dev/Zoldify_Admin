@@ -34,6 +34,14 @@ export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
 
+  /* ─── State riêng cho form thông tin chung ─── */
+  const [generalForm, setGeneralForm] = useState({
+    [SETTING_KEYS.siteName]: 'Zoldify',
+    [SETTING_KEYS.siteDescription]: 'Chợ đồ cũ sinh viên',
+  });
+  const [generalSaving, setGeneralSaving] = useState(false);
+  const [generalMsg, setGeneralMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
   /* ─── State riêng cho form liên hệ ─── */
   const [contactForm, setContactForm] = useState({
     [SETTING_KEYS.contactEmail]: '',
@@ -80,6 +88,12 @@ export default function AdminSettingsPage() {
       const map = toMap(data);
       setSettings(map);
 
+      /* Điền dữ liệu vào form thông tin chung */
+      setGeneralForm({
+        [SETTING_KEYS.siteName]: map[SETTING_KEYS.siteName] ?? 'Zoldify',
+        [SETTING_KEYS.siteDescription]: map[SETTING_KEYS.siteDescription] ?? 'Chợ đồ cũ sinh viên',
+      });
+
       /* Điền dữ liệu vào form liên hệ */
       setContactForm({
         [SETTING_KEYS.contactEmail]: map[SETTING_KEYS.contactEmail] ?? '',
@@ -119,6 +133,38 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     loadSettings();
   }, [loadSettings]);
+
+  /* ─── Lưu thông tin chung ─── */
+  const handleGeneralSave = async () => {
+    setGeneralSaving(true);
+    setGeneralMsg(null);
+    try {
+      const updates: Record<string, string> = {};
+      for (const [key, value] of Object.entries(generalForm)) {
+        if ((settings[key] ?? '') !== value) {
+          updates[key] = value;
+        }
+      }
+      if (Object.keys(updates).length === 0) {
+        setGeneralMsg({ type: 'ok', text: 'Không có thay đổi nào.' });
+        setGeneralSaving(false);
+        return;
+      }
+      await settingService.update(updates);
+      setSettings((prev) => ({ ...prev, ...updates }));
+      setGeneralMsg({ type: 'ok', text: 'Đã lưu thông tin chung!' });
+    } catch {
+      setGeneralMsg({ type: 'err', text: 'Chưa lưu được. Thử lại giúp mình.' });
+    } finally {
+      setGeneralSaving(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!generalMsg) return;
+    const t = setTimeout(() => setGeneralMsg(null), 4000);
+    return () => clearTimeout(t);
+  }, [generalMsg]);
 
   /* ─── Lưu thông tin liên hệ ─── */
   const handleContactSave = async () => {
@@ -421,18 +467,61 @@ export default function AdminSettingsPage() {
 
               {/* General Settings */}
               {activeTab === 'general' && (
-                <form className="space-y-6">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleGeneralSave();
+                  }}
+                  className="space-y-6"
+                >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <label className="block text-sm font-medium text-ink-muted mb-2">Tên Website</label>
-                      <input type="text" defaultValue="Zoldify" className={INPUT_CLS} />
+                      <input
+                        type="text"
+                        value={generalForm[SETTING_KEYS.siteName] ?? ''}
+                        onChange={(e) =>
+                          setGeneralForm((prev) => ({ ...prev, [SETTING_KEYS.siteName]: e.target.value }))
+                        }
+                        className={INPUT_CLS}
+                      />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-ink-muted mb-2">Mô tả Website</label>
-                      <input type="text" defaultValue="Chợ đồ cũ sinh viên" className={INPUT_CLS} />
+                      <input
+                        type="text"
+                        value={generalForm[SETTING_KEYS.siteDescription] ?? ''}
+                        onChange={(e) =>
+                          setGeneralForm((prev) => ({ ...prev, [SETTING_KEYS.siteDescription]: e.target.value }))
+                        }
+                        className={INPUT_CLS}
+                      />
                     </div>
                   </div>
-                  <button type="button" className="px-6 py-2 bg-brand text-white rounded-lg hover:bg-brand/90 transition">Lưu thay đổi</button>
+                  <div className="flex items-center gap-4">
+                    <button
+                      type="submit"
+                      disabled={generalSaving || loading}
+                      className="px-6 py-2 bg-brand text-white rounded-lg hover:bg-brand/90 transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"
+                    >
+                      {generalSaving && <Loader2 className="w-4 h-4 animate-spin" />}
+                      {generalSaving ? 'Đang lưu...' : 'Lưu thay đổi'}
+                    </button>
+                    {generalMsg && (
+                      <span
+                        className={`flex items-center gap-1.5 text-sm font-medium ${
+                          generalMsg.type === 'ok' ? 'text-green-600' : 'text-red-600'
+                        }`}
+                      >
+                        {generalMsg.type === 'ok' ? (
+                          <CheckCircle2 className="w-4 h-4" />
+                        ) : (
+                          <AlertCircle className="w-4 h-4" />
+                        )}
+                        {generalMsg.text}
+                      </span>
+                    )}
+                  </div>
                 </form>
               )}
 
