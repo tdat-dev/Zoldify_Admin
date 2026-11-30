@@ -18,6 +18,7 @@ export default function AdminProductsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [meta, setMeta] = useState({ current: 1, pageSize: 20, total: 0, pages: 0 });
+  const [page, setPage] = useState(1);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<ProductModalMode>('add');
@@ -77,6 +78,7 @@ export default function AdminProductsPage() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    setPage(1);
     fetchProducts(1, search);
   };
 
@@ -217,11 +219,18 @@ export default function AdminProductsPage() {
 
       {meta.pages > 1 && (
         <div className="flex justify-center gap-2 mt-6">
+          <button
+            onClick={() => { setPage(page - 1); fetchProducts(page - 1, search); }}
+            disabled={page === 1}
+            className="px-3 py-1.5 border rounded-lg text-sm disabled:opacity-50 hover:bg-gray-50"
+          >
+            Trước
+          </button>
           {Array.from({ length: meta.pages }, (_, i) => i + 1).map((p) => (
             <button
               key={p}
-              onClick={() => fetchProducts(p, search)}
-              className={`w-9 h-9 rounded-lg text-sm font-medium ${p === meta.current
+              onClick={() => { setPage(p); fetchProducts(p, search); }}
+              className={`w-9 h-9 rounded-lg text-sm font-medium ${p === page
                   ? 'bg-blue-600 text-white'
                   : 'bg-white text-gray-600 hover:bg-gray-100 border'
                 }`}
@@ -229,6 +238,13 @@ export default function AdminProductsPage() {
               {p}
             </button>
           ))}
+          <button
+            onClick={() => { setPage(page + 1); fetchProducts(page + 1, search); }}
+            disabled={page === meta.pages}
+            className="px-3 py-1.5 border rounded-lg text-sm disabled:opacity-50 hover:bg-gray-50"
+          >
+            Sau
+          </button>
         </div>
       )}
 
