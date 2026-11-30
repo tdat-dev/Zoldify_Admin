@@ -78,6 +78,7 @@ export default function AdminSettingsPage() {
   /* ─── State riêng cho Bảo trì ─── */
   const [isMaintenance, setIsMaintenance] = useState(false);
   const [maintenanceSaving, setMaintenanceSaving] = useState(false);
+  const [maintenanceMsg, setMaintenanceMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   /* ─── Tải settings từ backend ─── */
   const loadSettings = useCallback(async () => {
@@ -235,13 +236,18 @@ export default function AdminSettingsPage() {
   /* ─── Bật/tắt bảo trì ─── */
   const toggleMaintenance = async () => {
     setMaintenanceSaving(true);
+    setMaintenanceMsg(null);
     try {
       const newValue = isMaintenance ? 'false' : 'true';
       await settingService.update({ [SETTING_KEYS.maintenanceMode]: newValue });
       setIsMaintenance(newValue === 'true');
       setSettings((prev) => ({ ...prev, [SETTING_KEYS.maintenanceMode]: newValue }));
+      setMaintenanceMsg({
+        type: 'ok',
+        text: newValue === 'true' ? 'Đã bật chế độ bảo trì.' : 'Đã tắt chế độ bảo trì.',
+      });
     } catch {
-      // Có thể hiển thị toast báo lỗi
+      setMaintenanceMsg({ type: 'err', text: 'Không thể cập nhật trạng thái bảo trì. Vui lòng thử lại.' });
     } finally {
       setMaintenanceSaving(false);
     }
@@ -634,6 +640,20 @@ export default function AdminSettingsPage() {
                         {isMaintenance ? 'TẮT bảo trì' : 'BẬT bảo trì'}
                       </button>
                     </div>
+                    {maintenanceMsg && (
+                      <div
+                        className={`mt-4 flex items-center gap-1.5 text-sm font-medium ${
+                          maintenanceMsg.type === 'ok' ? 'text-green-600' : 'text-red-600'
+                        }`}
+                      >
+                        {maintenanceMsg.type === 'ok' ? (
+                          <CheckCircle2 className="w-4 h-4" />
+                        ) : (
+                          <AlertCircle className="w-4 h-4" />
+                        )}
+                        {maintenanceMsg.text}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -650,10 +670,10 @@ export default function AdminSettingsPage() {
                       Sử dụng để gửi email thông báo, OTP, đặt lại mật khẩu cho người dùng. 
                       Để trống các trường để sử dụng cấu hình mặc định trong hệ thống.
                     </p>
-                    <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg flex gap-3 text-amber-800">
-                      <AlertTriangle className="w-5 h-5 flex-shrink-0" />
+                    <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg flex gap-3 text-blue-800">
+                      <AlertCircle className="w-5 h-5 flex-shrink-0" />
                       <p className="text-sm">
-                        <strong className="font-semibold">Lưu ý quan trọng:</strong> Sau khi lưu cấu hình SMTP, bạn cần <strong>khởi động lại máy chủ backend</strong> để cấu hình mới có hiệu lực.
+                        <strong className="font-semibold">Tự động áp dụng:</strong> Cấu hình SMTP mới sẽ tự động có hiệu lực sau tối đa 30 giây mà không cần khởi động lại máy chủ.
                       </p>
                     </div>
                   </div>
