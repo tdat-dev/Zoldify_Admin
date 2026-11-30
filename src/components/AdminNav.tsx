@@ -105,7 +105,7 @@ export default function AdminNav() {
     <>
       {/* === SIDEBAR — Desktop (lg trở lên) === */}
       <aside
-        className="hidden lg:flex lg:w-[220px] lg:shrink-0 lg:flex-col lg:border-r lg:border-ink/8 lg:bg-surface-card"
+        className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[220px] lg:shrink-0 lg:flex-col lg:border-r lg:border-ink/8 lg:bg-surface-card"
         aria-label="Điều hướng quản trị"
       >
         {/* Logo / Thương hiệu */}
@@ -125,7 +125,7 @@ export default function AdminNav() {
 
       {/* === TOPBAR — Mobile (dưới lg) === */}
       <header
-        className="flex h-[56px] items-center gap-3 border-b border-ink/8 bg-surface-card px-4 lg:hidden"
+        className="sticky top-0 z-sticky flex h-[56px] items-center gap-3 border-b border-ink/8 bg-surface-card px-4 lg:hidden"
         aria-label="Thanh trên quản trị"
       >
         <button

@@ -58,9 +58,9 @@ export default async function RootLayout({
                   Layout 2 cột: sidebar cố định bên trái (desktop) hoặc
                   topbar + drawer (mobile). AdminNav tự xử lý responsive.
                 */}
-                <div className="flex min-h-screen">
+                <div className="flex min-h-screen flex-col lg:flex-row">
                   <AdminNav />
-                  <main className="flex-1 overflow-x-hidden">
+                  <main className="min-w-0 flex-1 overflow-x-hidden">
                     {children}
                   </main>
                 </div>
