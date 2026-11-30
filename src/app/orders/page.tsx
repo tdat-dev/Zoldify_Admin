@@ -5,6 +5,7 @@ import { ShoppingCart, Eye, Loader2, Search, ChevronDown, MapPin, Phone, User as
 import http from '@/lib/http';
 import { useToast } from '@/components/Toast';
 import BackButton from '@/components/BackButton';
+import Pagination from '@/components/Pagination';
 import { imageUrl } from '@/lib/format';
 
 type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'shipping' | 'delivered' | 'cancelled' | 'refunded';
@@ -363,37 +364,11 @@ export default function AdminOrdersPage() {
         )}
       </div>
 
-      {meta.pages > 1 && (
-        <div className="flex justify-center gap-2 mt-6">
-          <button
-            onClick={() => { setPage(page - 1); fetchOrders(page - 1); }}
-            disabled={page === 1}
-            className="px-3 py-1.5 border rounded-lg text-sm disabled:opacity-50 hover:bg-gray-50"
-          >
-            Trước
-          </button>
-          {Array.from({ length: meta.pages }, (_, i) => i + 1).map((p) => (
-            <button
-              key={p}
-              onClick={() => { setPage(p); fetchOrders(p); }}
-              className={`w-9 h-9 rounded-lg text-sm font-medium ${
-                p === meta.current
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-600 hover:bg-gray-100 border'
-              }`}
-            >
-              {p}
-            </button>
-          ))}
-          <button
-            onClick={() => { setPage(page + 1); fetchOrders(page + 1); }}
-            disabled={page === meta.pages}
-            className="px-3 py-1.5 border rounded-lg text-sm disabled:opacity-50 hover:bg-gray-50"
-          >
-            Sau
-          </button>
-        </div>
-      )}
+      <Pagination
+        current={meta.current}
+        totalPages={meta.pages}
+        onPageChange={(p) => { setPage(p); fetchOrders(p); }}
+      />
 
       {/* Order Detail Modal */}
       {viewingOrder && (

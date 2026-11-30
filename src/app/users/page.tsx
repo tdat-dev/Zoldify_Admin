@@ -5,6 +5,7 @@ import { Users, Edit, Mail, Lock, Unlock, CheckCircle, Clock, Loader2, Search, T
 import http from '@/lib/http';
 import { useToast } from '@/components/Toast';
 import BackButton from '@/components/BackButton';
+import Pagination from '@/components/Pagination';
 
 interface User {
   id: number;
@@ -340,23 +341,11 @@ export default function AdminUsersPage() {
         )}
       </div>
 
-      {meta.pages > 1 && (
-        <div className="flex justify-center gap-2 mt-6">
-          {Array.from({ length: meta.pages }, (_, i) => i + 1).map((p) => (
-            <button
-              key={p}
-              onClick={() => fetchUsers(p)}
-              className={`w-9 h-9 rounded-lg text-sm font-medium ${
-                p === meta.current
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-600 hover:bg-gray-100 border'
-              }`}
-            >
-              {p}
-            </button>
-          ))}
-        </div>
-      )}
+      <Pagination
+        current={meta.current}
+        totalPages={meta.pages}
+        onPageChange={(p) => fetchUsers(p)}
+      />
 
       {/* Edit Role Modal */}
       {editingUser && (

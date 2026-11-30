@@ -10,26 +10,7 @@ import { useToast } from '@/components/Toast';
 import ConfirmModal from '@/components/ConfirmModal';
 import BackButton from '@/components/BackButton';
 import ProductModal, { ProductModalMode } from '@/components/ProductModal';
-
-/**
- * Dãy số trang có cửa sổ quanh trang hiện tại.
- *
- * Sản phẩm có thể lên tới hàng chục trang. Vẽ đủ mọi số như trang Đơn hàng thì
- * hàng nút rộng hơn khung và hai nút Trước/Sau bị đẩy ra ngoài màn hình, nên
- * chỉ giữ vài trang gần trang đang xem, hai đầu thay bằng dấu …
- */
-function pageItems(current: number, total: number): Array<number | 'gap'> {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-
-  const start = Math.max(2, current - 2);
-  const end = Math.min(total - 1, current + 2);
-  const items: Array<number | 'gap'> = [1];
-  if (start > 2) items.push('gap');
-  for (let p = start; p <= end; p++) items.push(p);
-  if (end < total - 1) items.push('gap');
-  items.push(total);
-  return items;
-}
+import Pagination from '@/components/Pagination';
 
 export default function AdminProductsPage() {
   const router = useRouter();
@@ -237,45 +218,11 @@ export default function AdminProductsPage() {
         )}
       </div>
 
-      {meta.pages > 1 && (
-        <div className="flex justify-center gap-2 mt-6">
-          <button
-            onClick={() => { setPage(page - 1); fetchProducts(page - 1, search); }}
-            disabled={page === 1}
-            className="px-3 py-1.5 border rounded-lg text-sm disabled:opacity-50 hover:bg-gray-50"
-          >
-            Trước
-          </button>
-          {pageItems(page, meta.pages).map((p, i) =>
-            p === 'gap' ? (
-              <span
-                key={`gap-${i}`}
-                className="w-9 h-9 flex items-center justify-center text-sm text-gray-500"
-              >
-                …
-              </span>
-            ) : (
-              <button
-                key={p}
-                onClick={() => { setPage(p); fetchProducts(p, search); }}
-                className={`w-9 h-9 rounded-lg text-sm font-medium ${p === page
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-white text-gray-600 hover:bg-gray-100 border'
-                  }`}
-              >
-                {p}
-              </button>
-            )
-          )}
-          <button
-            onClick={() => { setPage(page + 1); fetchProducts(page + 1, search); }}
-            disabled={page === meta.pages}
-            className="px-3 py-1.5 border rounded-lg text-sm disabled:opacity-50 hover:bg-gray-50"
-          >
-            Sau
-          </button>
-        </div>
-      )}
+      <Pagination
+        current={page}
+        totalPages={meta.pages}
+        onPageChange={(p) => { setPage(p); fetchProducts(p, search); }}
+      />
 
       <ProductModal
         isOpen={modalOpen}
