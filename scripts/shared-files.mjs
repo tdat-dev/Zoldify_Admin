@@ -32,19 +32,13 @@ export const SOURCE_REPO = '../Zoldify_Frontend';
 export const SHARED_FILES = [
   // Nền thiết kế — token màu, chữ, bo góc, z-index
   'tailwind.config.ts',
-  'src/app/globals.css',
 
-  // Tầng gọi API và phiên đăng nhập
-  'src/lib/config.ts',
-  'src/lib/http.ts',
-  'src/lib/session.ts',
+  // Tầng gọi API
   'src/api/index.ts',
-  'src/context/AuthContext.tsx',
 
   // Định dạng và trạng thái — nguồn duy nhất cho nhãn và màu
   'src/lib/format.ts',
   'src/lib/status-tone.ts',
-  'src/lib/order-status.ts',
   'src/lib/product-status.ts',
   'src/lib/withdrawal-status.ts',
 
@@ -55,12 +49,10 @@ export const SHARED_FILES = [
   'src/components/StockControl.tsx',
 
   // Service khu quản trị gọi tới
-  // LƯU Ý: withdrawal.service.ts KHÔNG nằm ở đây vì bản Admin có thêm
-  // các hàm adminList/approve/reject/complete mà Frontend không cần.
+  // LƯU Ý: withdrawal.service.ts, order.service.ts, product.service.ts,
+  // setting.service.ts (và các file auth/http/config/globals/order-status)
+  // KHÔNG nằm ở đây vì bản Admin đã tách riêng cho nhu cầu quản trị.
   'src/services/category.service.ts',
-  'src/services/order.service.ts',
-  'src/services/product.service.ts',
-  'src/services/setting.service.ts',
   'src/services/upload.service.ts',
 
   // Cấu hình i18n (bộ khoá dịch thì KHÔNG dùng chung — xem README)
