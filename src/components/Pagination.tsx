@@ -53,7 +53,7 @@ export default function Pagination({ current, totalPages, onPageChange }: Pagina
             key={p}
             type="button"
             onClick={() => onPageChange(p)}
-            className={`shrink-0 w-9 h-9 rounded-lg text-sm font-medium ${
+            className={`shrink-0 min-w-9 h-9 px-2.5 inline-flex items-center justify-center tabular-nums rounded-lg text-sm font-medium ${
               p === current
                 ? 'bg-blue-600 text-white'
                 : 'bg-white text-gray-600 hover:bg-gray-100 border'
