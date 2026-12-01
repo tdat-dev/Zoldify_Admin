@@ -1,12 +1,13 @@
 name: Deploy Admin
 
-# nhánh chore/deploy-docker -> PRODUCTION (admin.zoldify.com)
-# nhánh staging            -> STAGING   (admin-staging.zoldify.com)
+# nhánh main / chore/deploy-docker -> PRODUCTION (admin.zoldify.com)
+# nhánh staging                  -> STAGING   (admin-staging.zoldify.com)
 # Admin build chung trong web compose trên VPS (service `admin`).
 
 on:
   push:
     branches:
+      - main
       - chore/deploy-docker
       - staging
   workflow_dispatch:
